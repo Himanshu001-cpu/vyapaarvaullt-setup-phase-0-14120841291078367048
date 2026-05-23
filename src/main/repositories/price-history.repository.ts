@@ -1,4 +1,4 @@
-import { db } from '../database';
+import { Tx } from '../database';
 import { product_price_history } from '../database/schema';
 
 export interface PriceHistoryData {
@@ -8,7 +8,7 @@ export interface PriceHistoryData {
 }
 
 export class PriceHistoryRepository {
-  static async create(data: PriceHistoryData, tx: any = db) {
+  static async create(data: PriceHistoryData, tx: Tx) {
     const result = await tx.insert(product_price_history).values(data).returning({ id: product_price_history.id });
     return result[0];
   }

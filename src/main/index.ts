@@ -103,12 +103,17 @@ app.whenReady().then(async () => {
 })
 
 let isQuitting = false;
+const timeoutAfter = (ms: number) => new Promise((_, reject) => setTimeout(() => reject(new Error('TIMEOUT')), ms));
+
 app.on('before-quit', async (e) => {
   if (!isQuitting) {
     e.preventDefault();
     LoggingService.info('app_closing_starting_backup');
     try {
-      await BackupService.createBackup();
+      await Promise.race([
+        BackupService.createBackup(),
+        timeoutAfter(15000)
+      ]);
     } catch (err) {
       LoggingService.error('app_close_backup_failed', err);
     } finally {

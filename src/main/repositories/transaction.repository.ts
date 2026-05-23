@@ -1,4 +1,4 @@
-import { db } from '../database';
+import { db, Tx } from '../database';
 import { transactions, parties } from '../database/schema';
 import { eq, desc, isNull, sql, and, SQL } from 'drizzle-orm';
 import { sanitizeFtsQuery } from './fts.util';
@@ -16,19 +16,19 @@ export interface TransactionUpdateData extends Partial<TransactionCreateData> {
 }
 
 export class TransactionRepository {
-  static async create(data: TransactionCreateData, tx: any = db) {
+  static async create(data: TransactionCreateData, tx: Tx) {
     const result = await tx.insert(transactions).values(data).returning({ id: transactions.id });
     return result[0];
   }
 
-  static async update(data: TransactionUpdateData, tx: any = db) {
+  static async update(data: TransactionUpdateData, tx: Tx) {
     const { id, ...updateFields } = data;
     await tx.update(transactions)
       .set(updateFields)
       .where(eq(transactions.id, id));
   }
 
-  static async softDelete(id: number, tx: any = db) {
+  static async softDelete(id: number, tx: Tx) {
     await tx.update(transactions)
       .set({ deleted_at: sql`CURRENT_TIMESTAMP` })
       .where(eq(transactions.id, id));

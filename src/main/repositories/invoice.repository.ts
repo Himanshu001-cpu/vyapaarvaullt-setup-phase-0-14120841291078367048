@@ -1,4 +1,4 @@
-import { db } from '../database';
+import { db, Tx } from '../database';
 import { invoices, parties } from '../database/schema';
 import { eq, desc, isNull, sql, and, or, SQL, like } from 'drizzle-orm';
 
@@ -16,20 +16,20 @@ export interface InvoiceCreateData {
 }
 
 export class InvoiceRepository {
-  static async create(data: InvoiceCreateData, tx: any = db) {
+  static async create(data: InvoiceCreateData, tx: Tx) {
     const result = await tx.insert(invoices).values(data).returning({ id: invoices.id });
     return result[0];
   }
 
-  static async updateStatus(id: number, status: 'completed' | 'voided', tx: any = db) {
+  static async updateStatus(id: number, status: 'completed' | 'voided', tx: Tx) {
     await tx.update(invoices)
-      .set({ status, updated_at: sql`CURRENT_TIMESTAMP` })
+      .set({ status })
       .where(eq(invoices.id, id));
   }
 
-  static async updatePayment(id: number, amountPaid: number, pendingAmount: number, tx: any = db) {
+  static async updatePayment(id: number, amountPaid: number, pendingAmount: number, tx: Tx) {
     await tx.update(invoices)
-      .set({ amount_paid: amountPaid, pending_amount: pendingAmount, updated_at: sql`CURRENT_TIMESTAMP` })
+      .set({ amount_paid: amountPaid, pending_amount: pendingAmount })
       .where(eq(invoices.id, id));
   }
 
@@ -54,7 +54,7 @@ export class InvoiceRepository {
     return result[0] || null;
   }
 
-  static async getNextInvoiceNumber(tx: any = db): Promise<string> {
+  static async getNextInvoiceNumber(tx: Tx): Promise<string> {
     const [result] = await tx
       .select({ invoice_number: invoices.invoice_number })
       .from(invoices)

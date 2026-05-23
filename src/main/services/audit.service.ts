@@ -1,4 +1,4 @@
-import { db } from '../database';
+import { Tx } from '../database';
 import { audit_logs } from '../database/schema';
 
 export class AuditService {
@@ -6,13 +6,12 @@ export class AuditService {
     action: string,
     entityType: string,
     entityId: number,
-    oldValue?: unknown,
-    newValue?: unknown,
-    tx?: any // Optional Drizzle transaction
+    oldValue: unknown | null | undefined,
+    newValue: unknown | null | undefined,
+    tx: Tx
   ) {
     try {
-      const dbInstance = tx || db;
-      await dbInstance.insert(audit_logs).values({
+      await tx.insert(audit_logs).values({
         action,
         entity_type: entityType,
         entity_id: entityId,
@@ -23,7 +22,7 @@ export class AuditService {
       // We don't want audit logging failures to necessarily crash the app outside of a tx,
       // but we should log them.
       console.error('Audit logging failed:', error);
-      if (tx) throw error; // If inside a transaction, bubble up to trigger rollback
+      throw error; // If inside a transaction, bubble up to trigger rollback
     }
   }
 }

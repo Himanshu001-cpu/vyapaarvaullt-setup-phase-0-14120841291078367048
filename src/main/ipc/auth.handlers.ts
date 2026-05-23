@@ -15,11 +15,14 @@ export function registerAuthHandlers() {
   });
 
   registerIpcHandler('auth:login', loginSchema, async (payload) => {
-    const authenticated = await AuthService.login(payload.pin);
-    if (!authenticated) {
+    const response = await AuthService.login(payload.pin);
+    if (!response.ok) {
+      if (response.lockedUntil) {
+         return { success: false, error: { code: 'ACCOUNT_LOCKED', message: `Account locked until ${new Date(response.lockedUntil).toLocaleTimeString()}` } };
+      }
       return { success: false, error: { code: 'INVALID_PIN', message: 'Wrong PIN entered' } };
     }
-    return { success: true, data: { authenticated } };
+    return { success: true, data: { authenticated: true } };
   });
 
   registerIpcHandler('auth:changePin', changePinSchema, authGuard(async (payload) => {

@@ -1,4 +1,4 @@
-import { db } from '../database';
+import { db, Tx } from '../database';
 import { invoice_items } from '../database/schema';
 import { eq } from 'drizzle-orm';
 
@@ -14,7 +14,7 @@ export interface InvoiceItemCreateData {
 }
 
 export class InvoiceItemRepository {
-  static async bulkCreate(items: InvoiceItemCreateData[], tx: any = db) {
+  static async bulkCreate(items: InvoiceItemCreateData[], tx: Tx) {
     await tx.insert(invoice_items).values(items);
   }
 

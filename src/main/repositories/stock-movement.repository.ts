@@ -1,4 +1,4 @@
-import { db } from '../database';
+import { db, Tx } from '../database';
 import { stock_movements } from '../database/schema';
 import { desc, eq, sql } from 'drizzle-orm';
 
@@ -11,7 +11,7 @@ export interface StockMovementData {
 }
 
 export class StockMovementRepository {
-  static async create(data: StockMovementData, tx: any = db) {
+  static async create(data: StockMovementData, tx: Tx) {
     const result = await tx.insert(stock_movements).values(data).returning({ id: stock_movements.id });
     return result[0];
   }

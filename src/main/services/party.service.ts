@@ -12,9 +12,12 @@ export class PartyService {
       }
     }
 
-    const result = await PartyRepository.create(data);
+    const result = await db.transaction(async (tx) => {
+      const party = await PartyRepository.create(data, tx);
+      await AuditService.logAction('create', 'party', party.id, null, data, tx);
+      return party;
+    });
 
-    await AuditService.logAction('create', 'party', result.id, null, data);
     LoggingService.info('party_created', { id: result.id, type: data.type });
 
     return result;
@@ -33,9 +36,11 @@ export class PartyService {
       }
     }
 
-    await PartyRepository.update(data);
+    await db.transaction(async (tx) => {
+      await PartyRepository.update(data, tx);
+      await AuditService.logAction('update', 'party', data.id, existing, data, tx);
+    });
 
-    await AuditService.logAction('update', 'party', data.id, existing, data);
     LoggingService.info('party_updated', { id: data.id });
 
     return true;

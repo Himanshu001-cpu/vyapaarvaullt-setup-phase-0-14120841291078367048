@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm';
 import { sqliteTable, text, integer, real, index } from 'drizzle-orm/sqlite-core';
 
 export const parties = sqliteTable('parties', {
@@ -8,8 +9,8 @@ export const parties = sqliteTable('parties', {
   notes: text('notes'),
   type: text('type').notNull(),
   deleted_at: text('deleted_at'),
-  created_at: text('created_at').default('CURRENT_TIMESTAMP'),
-  updated_at: text('updated_at').default('CURRENT_TIMESTAMP'),
+  created_at: text('created_at').default(sql`CURRENT_TIMESTAMP`),
+  updated_at: text('updated_at').default(sql`CURRENT_TIMESTAMP`),
 }, (table) => {
   return {
     nameIdx: index('idx_parties_name').on(table.name),
@@ -22,14 +23,14 @@ export const parties = sqliteTable('parties', {
 export const categories = sqliteTable('categories', {
   id: integer('id').primaryKey({ autoIncrement: true }),
   name: text('name').notNull().unique(),
-  created_at: text('created_at').default('CURRENT_TIMESTAMP'),
+  created_at: text('created_at').default(sql`CURRENT_TIMESTAMP`),
 });
 
 export const units = sqliteTable('units', {
   id: integer('id').primaryKey({ autoIncrement: true }),
   name: text('name').notNull().unique(),
   short_name: text('short_name').notNull().unique(),
-  created_at: text('created_at').default('CURRENT_TIMESTAMP'),
+  created_at: text('created_at').default(sql`CURRENT_TIMESTAMP`),
 });
 
 export const products = sqliteTable('products', {
@@ -43,8 +44,8 @@ export const products = sqliteTable('products', {
   current_quantity: real('current_quantity').notNull().default(0),
   low_stock_threshold: real('low_stock_threshold').default(0),
   deleted_at: text('deleted_at'),
-  created_at: text('created_at').default('CURRENT_TIMESTAMP'),
-  updated_at: text('updated_at').default('CURRENT_TIMESTAMP'),
+  created_at: text('created_at').default(sql`CURRENT_TIMESTAMP`),
+  updated_at: text('updated_at').default(sql`CURRENT_TIMESTAMP`),
 }, (table) => {
   return {
     nameIdx: index('idx_products_name').on(table.name),
@@ -58,7 +59,7 @@ export const settings = sqliteTable('settings', {
   id: integer('id').primaryKey({ autoIncrement: true }),
   key: text('key').notNull().unique(),
   value: text('value').notNull(),
-  created_at: text('created_at').default('CURRENT_TIMESTAMP'),
+  created_at: text('created_at').default(sql`CURRENT_TIMESTAMP`),
 }, (table) => {
   return {
     keyIdx: index('idx_settings_key').on(table.key),
@@ -69,7 +70,7 @@ export const backup_history = sqliteTable('backup_history', {
     id: integer('id').primaryKey({ autoIncrement: true }),
     action_type: text('action_type').notNull(),
     file_path: text('file_path').notNull(),
-    created_at: text('created_at').default('CURRENT_TIMESTAMP'),
+    created_at: text('created_at').default(sql`CURRENT_TIMESTAMP`),
 });
 
 export const unit_conversions = sqliteTable('unit_conversions', {
@@ -78,7 +79,7 @@ export const unit_conversions = sqliteTable('unit_conversions', {
     from_unit_id: integer('from_unit_id').notNull().references(() => units.id),
     to_unit_id: integer('to_unit_id').notNull().references(() => units.id),
     multiplier: real('multiplier').notNull(),
-    created_at: text('created_at').default('CURRENT_TIMESTAMP'),
+    created_at: text('created_at').default(sql`CURRENT_TIMESTAMP`),
 });
 
 export const product_price_history = sqliteTable('product_price_history', {
@@ -86,7 +87,7 @@ export const product_price_history = sqliteTable('product_price_history', {
     product_id: integer('product_id').notNull().references(() => products.id),
     purchase_price: real('purchase_price').notNull(),
     selling_price: real('selling_price').notNull(),
-    effective_from: text('effective_from').default('CURRENT_TIMESTAMP'),
+    effective_from: text('effective_from').default(sql`CURRENT_TIMESTAMP`),
 }, (table) => {
   return {
     productIdx: index('idx_price_history_product').on(table.product_id),
@@ -107,7 +108,7 @@ export const invoices = sqliteTable('invoices', {
     status: text('status').notNull(),
     notes: text('notes'),
     deleted_at: text('deleted_at'),
-    created_at: text('created_at').default('CURRENT_TIMESTAMP'),
+    created_at: text('created_at').default(sql`CURRENT_TIMESTAMP`),
 }, (table) => {
   return {
     numberIdx: index('idx_invoice_number').on(table.invoice_number),
@@ -128,7 +129,7 @@ export const invoice_items = sqliteTable('invoice_items', {
     purchase_price_snapshot: real('purchase_price_snapshot').notNull(),
     selling_price_snapshot: real('selling_price_snapshot').notNull(),
     total: real('total').notNull(),
-    created_at: text('created_at').default('CURRENT_TIMESTAMP'),
+    created_at: text('created_at').default(sql`CURRENT_TIMESTAMP`),
 }, (table) => {
   return {
     invoiceIdx: index('idx_invoice_items_invoice').on(table.invoice_id),
@@ -144,7 +145,7 @@ export const transactions = sqliteTable('transactions', {
     amount: real('amount').notNull(),
     note: text('note'),
     deleted_at: text('deleted_at'),
-    created_at: text('created_at').default('CURRENT_TIMESTAMP'),
+    created_at: text('created_at').default(sql`CURRENT_TIMESTAMP`),
 }, (table) => {
   return {
     partyIdx: index('idx_transactions_party').on(table.party_id),
@@ -162,7 +163,7 @@ export const stock_movements = sqliteTable('stock_movements', {
     movement_type: text('movement_type').notNull(),
     quantity_change: real('quantity_change').notNull(),
     note: text('note'),
-    created_at: text('created_at').default('CURRENT_TIMESTAMP'),
+    created_at: text('created_at').default(sql`CURRENT_TIMESTAMP`),
 }, (table) => {
   return {
     productIdx: index('idx_stock_movements_product').on(table.product_id),
@@ -179,7 +180,7 @@ export const audit_logs = sqliteTable('audit_logs', {
     entity_id: integer('entity_id').notNull(),
     old_value: text('old_value'),
     new_value: text('new_value'),
-    created_at: text('created_at').default('CURRENT_TIMESTAMP'),
+    created_at: text('created_at').default(sql`CURRENT_TIMESTAMP`),
 }, (table) => {
   return {
     actionIdx: index('idx_audit_logs_action').on(table.action),
@@ -192,7 +193,7 @@ export const import_export_logs = sqliteTable('import_export_logs', {
     operation_type: text('operation_type').notNull(),
     file_name: text('file_name').notNull(),
     result: text('result').notNull(),
-    created_at: text('created_at').default('CURRENT_TIMESTAMP'),
+    created_at: text('created_at').default(sql`CURRENT_TIMESTAMP`),
 }, (table) => {
   return {
     createdIdx: index('idx_import_export_created').on(table.created_at),

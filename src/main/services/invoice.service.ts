@@ -13,6 +13,15 @@ import { FileService } from './file.service';
 import { join } from 'path';
 import { writeFileSync } from 'fs';
 
+const escapeHtml = (str: unknown): string => {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+};
+
 export interface InvoiceItemPayload {
   productId: number;
   quantity: number;
@@ -204,13 +213,13 @@ export class InvoiceService {
           <div class="header">
              <div>
                 <h2>INVOICE</h2>
-                <p><strong>#${invoice.invoice_number}</strong></p>
-                <p>Date: ${invoice.created_at ? new Date(invoice.created_at).toLocaleDateString() : new Date().toLocaleDateString()}</p>
+                <p><strong>#${escapeHtml(invoice.invoice_number)}</strong></p>
+                <p>Date: ${escapeHtml(invoice.created_at ? new Date(invoice.created_at).toLocaleDateString() : new Date().toLocaleDateString())}</p>
              </div>
              <div style="text-align: right;">
                 <h3>Bill To:</h3>
-                <p>${party?.name}</p>
-                <p>${party?.phone || ''}</p>
+                <p>${escapeHtml(party?.name)}</p>
+                <p>${escapeHtml(party?.phone || '')}</p>
              </div>
           </div>
           <table>
@@ -225,10 +234,10 @@ export class InvoiceService {
              <tbody>
                ${items.map((item: any) => `
                  <tr>
-                   <td>${item.product_name_snapshot}</td>
-                   <td>${item.quantity} ${item.unit_snapshot}</td>
-                   <td>₹${item.selling_price_snapshot}</td>
-                   <td>₹${item.total}</td>
+                   <td>${escapeHtml(item.product_name_snapshot)}</td>
+                   <td>${escapeHtml(item.quantity)} ${escapeHtml(item.unit_snapshot)}</td>
+                   <td>₹${escapeHtml(item.selling_price_snapshot)}</td>
+                   <td>₹${escapeHtml(item.total)}</td>
                  </tr>
                `).join('')}
              </tbody>
@@ -243,7 +252,16 @@ export class InvoiceService {
     `;
 
     return new Promise((resolve, reject) => {
-      const win = new BrowserWindow({ show: false });
+      const win = new BrowserWindow({
+        show: false,
+        webPreferences: {
+          sandbox: true,
+          contextIsolation: true,
+          nodeIntegration: false,
+          javascript: false,
+          webSecurity: true,
+        }
+      });
       win.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(html)}`);
 
       win.webContents.on('did-finish-load', () => {
