@@ -1,4 +1,4 @@
-import { db } from '../database';
+import { db, Tx } from '../database';
 import { parties, transactions, invoices } from '../database/schema';
 import { eq, desc, isNull, sql, and, or, SQL } from 'drizzle-orm';
 import { sanitizeFtsQuery } from './fts.util';
@@ -16,25 +16,25 @@ export interface PartyUpdateData extends Partial<PartyCreateData> {
 }
 
 export class PartyRepository {
-  static async create(data: PartyCreateData) {
-    const result = await db.insert(parties).values(data).returning({ id: parties.id });
+  static async create(data: PartyCreateData, tx: Tx) {
+    const result = await tx.insert(parties).values(data).returning({ id: parties.id });
     return result[0];
   }
 
-  static async update(data: PartyUpdateData) {
+  static async update(data: PartyUpdateData, tx: Tx) {
     const { id, ...updateFields } = data;
-    await db.update(parties)
+    await tx.update(parties)
       .set({ ...updateFields, updated_at: sql`CURRENT_TIMESTAMP` })
       .where(eq(parties.id, id));
   }
 
-  static async softDelete(id: number, tx: any = db) {
+  static async softDelete(id: number, tx: Tx) {
     await tx.update(parties)
       .set({ deleted_at: sql`CURRENT_TIMESTAMP`, updated_at: sql`CURRENT_TIMESTAMP` })
       .where(eq(parties.id, id));
   }
 
-  static async restore(id: number, tx: any = db) {
+  static async restore(id: number, tx: Tx) {
     await tx.update(parties)
       .set({ deleted_at: null, updated_at: sql`CURRENT_TIMESTAMP` })
       .where(eq(parties.id, id));

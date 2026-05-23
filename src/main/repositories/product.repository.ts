@@ -1,4 +1,4 @@
-import { db } from '../database';
+import { db, Tx } from '../database';
 import { products, categories, units } from '../database/schema';
 import { eq, desc, isNull, sql, and, SQL, lte } from 'drizzle-orm';
 import { sanitizeFtsQuery } from './fts.util';
@@ -18,31 +18,31 @@ export interface ProductUpdateData extends Partial<ProductCreateData> {
 }
 
 export class ProductRepository {
-  static async create(data: ProductCreateData, tx: any = db) {
+  static async create(data: ProductCreateData, tx: Tx) {
     const result = await tx.insert(products).values(data).returning({ id: products.id });
     return result[0];
   }
 
-  static async update(data: ProductUpdateData, tx: any = db) {
+  static async update(data: ProductUpdateData, tx: Tx) {
     const { id, ...updateFields } = data;
     await tx.update(products)
       .set({ ...updateFields, updated_at: sql`CURRENT_TIMESTAMP` })
       .where(eq(products.id, id));
   }
 
-  static async softDelete(id: number, tx: any = db) {
+  static async softDelete(id: number, tx: Tx) {
     await tx.update(products)
       .set({ deleted_at: sql`CURRENT_TIMESTAMP`, updated_at: sql`CURRENT_TIMESTAMP` })
       .where(eq(products.id, id));
   }
 
-  static async restore(id: number, tx: any = db) {
+  static async restore(id: number, tx: Tx) {
     await tx.update(products)
       .set({ deleted_at: null, updated_at: sql`CURRENT_TIMESTAMP` })
       .where(eq(products.id, id));
   }
 
-  static async updateStock(id: number, quantityChange: number, tx: any = db) {
+  static async updateStock(id: number, quantityChange: number, tx: Tx) {
     await tx.update(products)
       .set({
         current_quantity: sql`${products.current_quantity} + ${quantityChange}`,
