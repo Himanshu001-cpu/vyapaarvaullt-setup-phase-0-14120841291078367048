@@ -1,10 +1,14 @@
+import { useParams } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { useInvoiceStore, Invoice } from '../store/invoiceStore';
 import { LoadingState, ErrorState } from '../components/feedback/States';
 import { Download } from 'lucide-react';
 import { useToast } from '../hooks/use-toast';
 
-export function InvoiceDetailPage({ invoiceId }: { invoiceId: number }) {
+export function InvoiceDetailPage({ invoiceId: propInvoiceId }: { invoiceId?: number }) {
+  const params = useParams();
+  const invoiceId = propInvoiceId || parseInt(params.id || '0', 10);
+
   const { getInvoice, voidInvoice, isLoading, error } = useInvoiceStore();
   const [data, setData] = useState<{ invoice: Invoice, items: any[], party: any } | null>(null);
   const { toast } = useToast();

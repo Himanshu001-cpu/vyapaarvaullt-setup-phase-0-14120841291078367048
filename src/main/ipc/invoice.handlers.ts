@@ -7,7 +7,7 @@ import {
   listInvoiceSchema,
   searchInvoiceSchema,
   generatePdfSchema
-} from '../validation/invoice.schema';
+} from '../../shared/schemas/invoice.schema';
 
 export function registerInvoiceHandlers() {
   registerIpcHandler('invoice:create', createInvoiceSchema, authGuard(async (payload) => {

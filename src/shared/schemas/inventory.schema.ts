@@ -68,3 +68,27 @@ export const getMovementsSchema = z.object({
   page: z.number().int().min(1).optional().default(1),
   pageSize: z.number().int().min(1).max(100).optional().default(20),
 });
+
+export type CreateCategoryInput = z.infer<typeof createCategorySchema>;
+
+export type UpdateCategoryInput = z.infer<typeof updateCategorySchema>;
+
+export type CreateUnitInput = z.infer<typeof createUnitSchema>;
+
+export type UpdateUnitInput = z.infer<typeof updateUnitSchema>;
+
+export type CreateConversionInput = z.infer<typeof createConversionSchema>;
+
+export type CreateProductInput = z.infer<typeof createProductSchema>;
+
+export type UpdateProductInput = z.infer<typeof updateProductSchema>;
+
+export type AdjustStockInput = z.infer<typeof adjustStockSchema>;
+
+export type GetByIdInput = z.infer<typeof getByIdSchema>;
+
+export type SearchProductInput = z.infer<typeof searchProductSchema>;
+
+export type ListProductInput = z.infer<typeof listProductSchema>;
+
+export type GetMovementsInput = z.infer<typeof getMovementsSchema>;

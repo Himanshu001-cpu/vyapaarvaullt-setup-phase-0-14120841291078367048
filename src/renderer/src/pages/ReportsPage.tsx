@@ -7,7 +7,7 @@ export function ReportsPage() {
   const { toast } = useToast();
 
   const handleExport = async (type: string) => {
-    const success = await exportData(type);
+    const success = await exportData(type as 'dailySales' | 'pendingBalance' | 'customerStatement' | 'monthlySummary');
     if (success) {
       toast({ title: 'Export Successful', description: 'Report saved to exports folder.' });
     } else {

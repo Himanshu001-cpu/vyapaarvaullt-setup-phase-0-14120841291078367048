@@ -32,3 +32,13 @@ export const searchTransactionSchema = z.object({
   query: z.string().min(1).max(200),
   limit: z.number().int().min(1).max(100).optional().default(20),
 });
+
+export type CreateTransactionInput = z.infer<typeof createTransactionSchema>;
+
+export type UpdateTransactionInput = z.infer<typeof updateTransactionSchema>;
+
+export type GetTransactionInput = z.infer<typeof getTransactionSchema>;
+
+export type ListTransactionInput = z.infer<typeof listTransactionSchema>;
+
+export type SearchTransactionInput = z.infer<typeof searchTransactionSchema>;

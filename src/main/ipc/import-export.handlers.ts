@@ -1,7 +1,7 @@
 import { registerIpcHandler, authGuard } from './index';
 import { ImportService } from '../services/import.service';
 import { ExportService } from '../services/export.service';
-import { importExcelSchema, exportExcelSchema } from '../validation/import-export.schema';
+import { importExcelSchema, exportExcelSchema } from '../../shared/schemas/import-export.schema';
 
 export function registerImportExportHandlers() {
   registerIpcHandler('import:excel', importExcelSchema, authGuard(async (payload) => {

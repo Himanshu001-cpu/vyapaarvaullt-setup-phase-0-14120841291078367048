@@ -3,8 +3,8 @@ import { create } from 'zustand';
 interface ImportExportState {
   isImporting: boolean;
   isExporting: boolean;
-  importData: (filePath: string, entityType: string, mapping: Record<string, string>) => Promise<boolean>;
-  exportData: (reportType: string) => Promise<boolean>;
+  importData: (filePath: string, entityType: 'products' | 'transactions' | 'customers' | 'suppliers', mapping: Record<string, string>) => Promise<boolean>;
+  exportData: (reportType: 'dailySales' | 'pendingBalance' | 'customerStatement' | 'monthlySummary') => Promise<boolean>;
 }
 
 export const useImportExportStore = create<ImportExportState>((set) => ({
@@ -14,7 +14,7 @@ export const useImportExportStore = create<ImportExportState>((set) => ({
   importData: async (filePath, entityType, columnMapping) => {
     set({ isImporting: true });
     try {
-      const response = await window.api.importExport.importExcel({ filePath, entityType, columnMapping });
+      const response = await window.api.importExport.importExcel({ filePath, entityType, columnMapping, skipInvalidRows: false });
       set({ isImporting: false });
       return response.success;
     } catch (e) {

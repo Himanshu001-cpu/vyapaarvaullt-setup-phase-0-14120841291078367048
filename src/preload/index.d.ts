@@ -1,18 +1,27 @@
 import { ApiResponse } from '../main/types';
 
+import { CreatePartyInput, UpdatePartyInput, GetPartyInput, SearchPartyInput, ListPartyInput } from '../shared/schemas/party.schema';
+import { CreateCategoryInput, UpdateCategoryInput, CreateUnitInput, UpdateUnitInput, CreateConversionInput, CreateProductInput, UpdateProductInput, AdjustStockInput, GetByIdInput, SearchProductInput, ListProductInput, GetMovementsInput } from '../shared/schemas/inventory.schema';
+import { CreateInvoiceInput, VoidInvoiceInput, GetInvoiceInput, GeneratePdfInput, ListInvoiceInput, SearchInvoiceInput } from '../shared/schemas/invoice.schema';
+import { CreateTransactionInput, UpdateTransactionInput, GetTransactionInput, ListTransactionInput, SearchTransactionInput } from '../shared/schemas/transaction.schema';
+import { GlobalSearchInput } from '../shared/schemas/search.schema';
+import { ImportExcelInput, ExportExcelInput } from '../shared/schemas/import-export.schema';
+import { LoginInput, SetupPinInput, ChangePinInput } from '../shared/schemas/auth.schema';
+import { UpdateSettingsInput } from '../shared/schemas/settings.schema';
+
 declare global {
   interface Window {
     api: {
       auth: {
         checkPinSet: () => Promise<ApiResponse<{ isPinSet: boolean }>>;
-        setupPin: (data: { pin: string }) => Promise<ApiResponse<{ success: boolean }>>;
-        login: (data: { pin: string }) => Promise<ApiResponse<{ authenticated: boolean }>>;
-        changePin: (data: { oldPin: string, newPin: string }) => Promise<ApiResponse<{ success: boolean }>>;
+        setupPin: (data: SetupPinInput) => Promise<ApiResponse<{ success: boolean }>>;
+        login: (data: LoginInput) => Promise<ApiResponse<{ authenticated: boolean }>>;
+        changePin: (data: ChangePinInput) => Promise<ApiResponse<{ success: boolean }>>;
         validateSession: () => Promise<ApiResponse<{ isValid: boolean }>>;
       };
       settings: {
         getAll: () => Promise<ApiResponse<Record<string, string>>>;
-        update: (data: { settings: Record<string, string> }) => Promise<ApiResponse<{ success: boolean }>>;
+        update: (data: UpdateSettingsInput) => Promise<ApiResponse<{ success: boolean }>>;
       };
       backup: {
         create: () => Promise<ApiResponse<{ filePath: string }>>;
@@ -21,66 +30,66 @@ declare global {
         list: () => Promise<ApiResponse<any[]>>;
       };
       party: {
-        create: (data: any) => Promise<ApiResponse<{ id: number }>>;
-        update: (data: any) => Promise<ApiResponse<{ success: boolean }>>;
+        create: (data: CreatePartyInput) => Promise<ApiResponse<{ id: number }>>;
+        update: (data: UpdatePartyInput) => Promise<ApiResponse<{ success: boolean }>>;
         delete: (data: { id: number }) => Promise<ApiResponse<{ success: boolean }>>;
         restore: (data: { id: number }) => Promise<ApiResponse<{ success: boolean }>>;
-        get: (data: { id: number }) => Promise<ApiResponse<any>>;
-        search: (data: { query: string, type?: string, limit?: number }) => Promise<ApiResponse<any[]>>;
-        list: (data: { type?: string, includeDeleted?: boolean, page?: number, pageSize?: number }) => Promise<ApiResponse<{ data: any[], total: number, page: number, pageSize: number }>>;
+        get: (data: GetPartyInput) => Promise<ApiResponse<any>>;
+        search: (data: SearchPartyInput) => Promise<ApiResponse<any[]>>;
+        list: (data: ListPartyInput) => Promise<ApiResponse<{ data: any[], total: number, page: number, pageSize: number }>>;
       };
       category: {
-        create: (data: any) => Promise<ApiResponse<{ id: number }>>;
-        update: (data: any) => Promise<ApiResponse<{ success: boolean }>>;
+        create: (data: CreateCategoryInput) => Promise<ApiResponse<{ id: number }>>;
+        update: (data: UpdateCategoryInput) => Promise<ApiResponse<{ success: boolean }>>;
         delete: (data: { id: number }) => Promise<ApiResponse<{ success: boolean }>>;
         list: () => Promise<ApiResponse<any[]>>;
       };
       unit: {
-        create: (data: any) => Promise<ApiResponse<{ id: number }>>;
-        update: (data: any) => Promise<ApiResponse<{ success: boolean }>>;
+        create: (data: CreateUnitInput) => Promise<ApiResponse<{ id: number }>>;
+        update: (data: UpdateUnitInput) => Promise<ApiResponse<{ success: boolean }>>;
         delete: (data: { id: number }) => Promise<ApiResponse<{ success: boolean }>>;
         list: () => Promise<ApiResponse<any[]>>;
       };
       conversion: {
-        create: (data: any) => Promise<ApiResponse<{ id: number }>>;
+        create: (data: CreateConversionInput) => Promise<ApiResponse<{ id: number }>>;
         delete: (data: { id: number }) => Promise<ApiResponse<{ success: boolean }>>;
         list: (data: { id: number }) => Promise<ApiResponse<any[]>>;
       };
       inventory: {
-        create: (data: any) => Promise<ApiResponse<{ id: number }>>;
-        update: (data: any) => Promise<ApiResponse<{ success: boolean }>>;
+        create: (data: CreateProductInput) => Promise<ApiResponse<{ id: number }>>;
+        update: (data: UpdateProductInput) => Promise<ApiResponse<{ success: boolean }>>;
         delete: (data: { id: number }) => Promise<ApiResponse<{ success: boolean }>>;
         restore: (data: { id: number }) => Promise<ApiResponse<{ success: boolean }>>;
-        adjust: (data: any) => Promise<ApiResponse<{ newQuantity: number }>>;
-        list: (data: any) => Promise<ApiResponse<{ data: any[], total: number, page: number, pageSize: number }>>;
-        search: (data: any) => Promise<ApiResponse<any[]>>;
+        adjust: (data: AdjustStockInput) => Promise<ApiResponse<{ newQuantity: number }>>;
+        list: (data: ListProductInput) => Promise<ApiResponse<{ data: any[], total: number, page: number, pageSize: number }>>;
+        search: (data: SearchProductInput) => Promise<ApiResponse<any[]>>;
         lowStock: () => Promise<ApiResponse<any[]>>;
-        movements: (data: any) => Promise<ApiResponse<{ data: any[], total: number, page: number, pageSize: number }>>;
+        movements: (data: GetMovementsInput) => Promise<ApiResponse<{ data: any[], total: number, page: number, pageSize: number }>>;
       };
       transaction: {
-        create: (data: any) => Promise<ApiResponse<{ id: number }>>;
-        update: (data: any) => Promise<ApiResponse<{ success: boolean }>>;
+        create: (data: CreateTransactionInput) => Promise<ApiResponse<{ id: number }>>;
+        update: (data: UpdateTransactionInput) => Promise<ApiResponse<{ success: boolean }>>;
         delete: (data: { id: number }) => Promise<ApiResponse<{ success: boolean }>>;
-        list: (data: any) => Promise<ApiResponse<{ data: any[], total: number, page: number, pageSize: number }>>;
-        search: (data: any) => Promise<ApiResponse<any[]>>;
+        list: (data: ListTransactionInput) => Promise<ApiResponse<{ data: any[], total: number, page: number, pageSize: number }>>;
+        search: (data: SearchTransactionInput) => Promise<ApiResponse<any[]>>;
       };
       invoice: {
-        create: (data: any) => Promise<ApiResponse<{ invoiceId: number, invoiceNumber: string }>>;
-        void: (data: { id: number, reason?: string }) => Promise<ApiResponse<{ success: boolean }>>;
-        get: (data: { id: number }) => Promise<ApiResponse<any>>;
-        list: (data: any) => Promise<ApiResponse<{ data: any[], total: number, page: number, pageSize: number }>>;
-        search: (data: any) => Promise<ApiResponse<any[]>>;
-        generatePdf: (data: { id: number }) => Promise<ApiResponse<{ filePath: string }>>;
+        create: (data: CreateInvoiceInput) => Promise<ApiResponse<{ invoiceId: number, invoiceNumber: string }>>;
+        void: (data: VoidInvoiceInput) => Promise<ApiResponse<{ success: boolean }>>;
+        get: (data: GetInvoiceInput) => Promise<ApiResponse<any>>;
+        list: (data: ListInvoiceInput) => Promise<ApiResponse<{ data: any[], total: number, page: number, pageSize: number }>>;
+        search: (data: SearchInvoiceInput) => Promise<ApiResponse<any[]>>;
+        generatePdf: (data: GeneratePdfInput) => Promise<ApiResponse<{ filePath: string }>>;
       };
       analytics: {
         dashboard: () => Promise<ApiResponse<any>>;
       };
       search: {
-        global: (data: { query: string, limit?: number }) => Promise<ApiResponse<any[]>>;
+        global: (data: GlobalSearchInput) => Promise<ApiResponse<any[]>>;
       };
       importExport: {
-        importExcel: (data: any) => Promise<ApiResponse<any>>;
-        exportExcel: (data: any) => Promise<ApiResponse<any>>;
+        importExcel: (data: ImportExcelInput) => Promise<ApiResponse<any>>;
+        exportExcel: (data: ExportExcelInput) => Promise<ApiResponse<any>>;
       };
       undo: {
         perform: (data: { auditLogId: number }) => Promise<ApiResponse<{ success: boolean }>>;

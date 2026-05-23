@@ -1,6 +1,6 @@
 import { registerIpcHandler, authGuard } from './index';
 import { SettingsService } from '../services/settings.service';
-import { updateSettingsSchema } from '../validation/settings.schema';
+import { updateSettingsSchema } from '../../shared/schemas/settings.schema';
 
 export function registerSettingsHandlers() {
   registerIpcHandler('settings:getAll', null, authGuard(async () => {

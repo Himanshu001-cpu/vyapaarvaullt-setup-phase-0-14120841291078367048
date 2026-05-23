@@ -41,3 +41,17 @@ export const searchInvoiceSchema = z.object({
   query: z.string().min(1).max(200),
   limit: z.number().int().min(1).max(100).optional().default(20),
 });
+
+export type InvoiceItemInput = z.infer<typeof invoiceItemSchema>;
+
+export type CreateInvoiceInput = z.infer<typeof createInvoiceSchema>;
+
+export type VoidInvoiceInput = z.infer<typeof voidInvoiceSchema>;
+
+export type GetInvoiceInput = z.infer<typeof getInvoiceSchema>;
+
+export type GeneratePdfInput = z.infer<typeof generatePdfSchema>;
+
+export type ListInvoiceInput = z.infer<typeof listInvoiceSchema>;
+
+export type SearchInvoiceInput = z.infer<typeof searchInvoiceSchema>;

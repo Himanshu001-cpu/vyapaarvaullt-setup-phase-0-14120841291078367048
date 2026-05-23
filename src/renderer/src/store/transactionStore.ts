@@ -54,7 +54,7 @@ export const useTransactionStore = create<TransactionState>((set, get) => ({
   createTransaction: async (data) => {
     set({ isLoading: true, error: null });
     try {
-      const response = await window.api.transaction.create(data);
+      const response = await window.api.transaction.create(data as any);
       if (response.success) {
         set({ isLoading: false });
         return true;

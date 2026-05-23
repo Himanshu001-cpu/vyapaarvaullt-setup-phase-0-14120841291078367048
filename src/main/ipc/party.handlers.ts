@@ -6,7 +6,7 @@ import {
   getPartySchema,
   searchPartySchema,
   listPartySchema
-} from '../validation/party.schema';
+} from '../../shared/schemas/party.schema';
 
 export function registerPartyHandlers() {
   registerIpcHandler('party:create', createPartySchema, authGuard(async (payload) => {
