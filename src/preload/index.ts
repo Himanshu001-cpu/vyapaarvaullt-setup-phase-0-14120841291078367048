@@ -12,6 +12,8 @@ try {
       login: (data: unknown) => ipcRenderer.invoke('auth:login', data),
       changePin: (data: unknown) => ipcRenderer.invoke('auth:changePin', data),
       validateSession: () => ipcRenderer.invoke('auth:validateSession'),
+      logout: () => ipcRenderer.invoke('auth:logout'),
+      verifyPin: (data: unknown) => ipcRenderer.invoke('auth:verifyPin', data)
     },
     settings: {
       getAll: () => ipcRenderer.invoke('settings:getAll'),

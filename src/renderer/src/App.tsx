@@ -1,5 +1,5 @@
 import { InvoiceDetailPage } from './pages/InvoiceDetailPage';
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { AppLayout } from './components/layout/AppLayout'
 import { ThemeProvider } from './components/theme-provider'
 import { PinLockPage } from './pages/PinLockPage'
@@ -19,10 +19,25 @@ import { Toaster } from './components/feedback/Toaster'
 import { SearchModal } from './components/search/SearchModal'
 import { SSDReconnectModal } from './components/modals/SSDReconnectModal';
 
+const IDLE_TIMEOUT_MS = 15 * 60 * 1000; // 15 minutes
+
 export default function App() {
   const [unlocked, setUnlocked] = useState(false)
   const [isStorageDisconnected, setIsStorageDisconnected] = useState(false)
   const [currentRoute, setCurrentRoute] = useState(window.location.hash || '#/')
+  const idleTimerRef = useRef<NodeJS.Timeout | null>(null);
+
+  const resetIdleTimer = () => {
+    if (idleTimerRef.current) {
+      clearTimeout(idleTimerRef.current);
+    }
+    idleTimerRef.current = setTimeout(() => {
+       if (unlocked) {
+           window.api.auth.logout(); // IPC to clear memory
+           setUnlocked(false);
+       }
+    }, IDLE_TIMEOUT_MS);
+  };
 
   useEffect(() => {
     const handleHashChange = () => {
@@ -32,11 +47,39 @@ export default function App() {
     const removeListener = window.api.onStorageStatus((status: any) => {
       setIsStorageDisconnected(status.disconnected);
     });
+
     return () => {
       window.removeEventListener('hashchange', handleHashChange);
       removeListener();
+      if (idleTimerRef.current) {
+         clearTimeout(idleTimerRef.current);
+      }
     }
-  }, [])
+  }, []);
+
+  useEffect(() => {
+    if (unlocked) {
+        resetIdleTimer();
+        const events = ['mousemove', 'keydown', 'mousedown', 'touchstart'];
+        let throttleTimer: NodeJS.Timeout | null = null;
+
+        const handleActivity = () => {
+           if (throttleTimer) return;
+           throttleTimer = setTimeout(() => {
+              resetIdleTimer();
+              throttleTimer = null;
+           }, 1000); // only reset timer once per second
+        };
+
+        events.forEach(event => window.addEventListener(event, handleActivity));
+
+        return () => {
+            events.forEach(event => window.removeEventListener(event, handleActivity));
+            if (throttleTimer) clearTimeout(throttleTimer);
+        };
+    }
+    return undefined;
+  }, [unlocked]);
 
   if (!unlocked) {
     return (

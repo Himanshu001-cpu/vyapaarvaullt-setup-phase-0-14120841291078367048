@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react';
 import { usePartyStore } from '../store/partyStore';
 import { LoadingState, ErrorState, EmptyState } from '../components/feedback/States';
-import { Users } from 'lucide-react';
+import { Users, Trash2 } from 'lucide-react';
 import { useToast } from '../hooks/use-toast';
+import { PinVerificationModal } from '../components/modals/PinVerificationModal';
 
 export function CustomersPage() {
-  const { parties, isLoading, error, loadParties, createParty } = usePartyStore();
+  const { parties, isLoading, error, loadParties, createParty, deleteParty } = usePartyStore();
   const { toast } = useToast();
   const [isCreating, setIsCreating] = useState(false);
   const [newName, setNewName] = useState('');
+  const [deletingPartyId, setDeletingPartyId] = useState<number | null>(null);
 
   useEffect(() => {
     loadParties('customer');
@@ -27,11 +29,29 @@ export function CustomersPage() {
     }
   };
 
+  const handleDeleteConfirm = async () => {
+     if (deletingPartyId !== null) {
+        const success = await deleteParty(deletingPartyId);
+        if (success) {
+           toast({ title: 'Customer Deleted', description: 'Moved to Recycle Bin.' });
+           loadParties('customer');
+        }
+        setDeletingPartyId(null);
+     }
+  };
+
   if (isLoading && parties.length === 0) return <LoadingState />;
   if (error) return <ErrorState message={error} retry={() => loadParties('customer')} />;
 
   return (
     <div className="flex flex-col gap-4">
+      <PinVerificationModal
+        isOpen={deletingPartyId !== null}
+        onClose={() => setDeletingPartyId(null)}
+        onSuccess={handleDeleteConfirm}
+        actionName="Delete Customer"
+      />
+
       <div className="flex items-center justify-between">
         <h1 className="text-3xl font-bold tracking-tight">Customers</h1>
         <button
@@ -76,8 +96,11 @@ export function CustomersPage() {
                 <tr key={party.id} className="border-b last:border-0 hover:bg-muted/50">
                   <td className="px-6 py-4 font-medium">{party.name}</td>
                   <td className="px-6 py-4">{party.phone || '-'}</td>
-                  <td className="px-6 py-4 text-right">
+                  <td className="px-6 py-4 text-right flex justify-end items-center gap-4">
                     <a href={`#/party/${party.id}`} className="text-primary hover:underline">View Ledger</a>
+                    <button onClick={() => setDeletingPartyId(party.id)} className="text-destructive hover:opacity-80">
+                      <Trash2 className="w-4 h-4" />
+                    </button>
                   </td>
                 </tr>
               ))}

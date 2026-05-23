@@ -42,7 +42,7 @@ export function registerIpcHandler<TRequest, TResponse>(
   });
 }
 
-export { getAuthenticated, setAuthenticated } from './state';
+export { getAuthenticated, setAuthenticated, resetAuthenticated } from './state';
 import { getAuthenticated } from './state';
 
 export function authGuard<TRequest, TResponse>(handler: IpcHandler<TRequest, TResponse>): IpcHandler<TRequest, TResponse> {

@@ -1,11 +1,10 @@
 import { LoggingService } from './logging.service';
-import * as xlsx from 'xlsx';
+import ExcelJS from 'exceljs';
 import { db } from '../database';
 import { invoices, parties } from '../database/schema';
 import { eq, sql, and, isNull } from 'drizzle-orm';
 import { FileService } from './file.service';
 import { join } from 'path';
-import { writeFileSync } from 'fs';
 
 export class ExportService {
   static async exportExcel(reportType: string, _filters?: any) {
@@ -48,12 +47,24 @@ export class ExportService {
          data = [{ Message: 'No data found for this report' }];
       }
 
-      const worksheet = xlsx.utils.json_to_sheet(data);
-      const workbook = xlsx.utils.book_new();
-      xlsx.utils.book_append_sheet(workbook, worksheet, "Report");
+      const options = {
+        filename: filePath,
+        useStyles: true,
+        useSharedStrings: true
+      };
 
-      const buffer = xlsx.write(workbook, { type: 'buffer', bookType: 'xlsx' });
-      writeFileSync(filePath, buffer);
+      const workbook = new ExcelJS.stream.xlsx.WorkbookWriter(options);
+      const worksheet = workbook.addWorksheet('Report');
+
+      const headers = Object.keys(data[0]);
+      worksheet.columns = headers.map(h => ({ header: h, key: h, width: 20 }));
+
+      for (const row of data) {
+         worksheet.addRow(row).commit();
+      }
+
+      worksheet.commit();
+      await workbook.commit();
 
       LoggingService.info('export_completed', { filePath });
       return { filePath };

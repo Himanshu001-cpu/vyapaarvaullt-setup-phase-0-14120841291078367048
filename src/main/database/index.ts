@@ -1,22 +1,57 @@
-import Database from 'better-sqlite3';
-import type { Database as BetterSqlite3Database } from 'better-sqlite3';
+import pkg from '@journeyapps/sqlcipher';
+const { Database } = pkg;
 import { drizzle } from 'drizzle-orm/better-sqlite3';
 import * as schema from './schema';
 import { join } from 'path';
 import { mkdirSync, existsSync } from 'fs';
 import { FileService } from '../services/file.service';
 
-const basePath = FileService.getBasePath();
-const dataPath = join(basePath, 'data');
+let dbInstance: any = null;
+export let sqlite: any = null;
+export let dbPath = '';
 
-if (!existsSync(dataPath)) {
-  mkdirSync(dataPath, { recursive: true });
+export function closeDatabase() {
+    if (sqlite) {
+        try {
+            sqlite.close();
+        } catch(e) {}
+        sqlite = null;
+        dbInstance = null;
+    }
 }
 
-export const dbPath = join(dataPath, 'ledger.db');
+export function initializeDatabase(derivedKey: string | null = null) {
+  closeDatabase();
 
-export const sqlite: BetterSqlite3Database = new Database(dbPath);
-sqlite.pragma('journal_mode = WAL');
-sqlite.pragma('foreign_keys = ON');
+  const basePath = FileService.getBasePath();
+  const dataPath = join(basePath, 'data');
 
-export const db = drizzle(sqlite, { schema });
+  if (!existsSync(dataPath)) {
+    mkdirSync(dataPath, { recursive: true });
+  }
+
+  dbPath = join(dataPath, 'ledger.db');
+
+  sqlite = new Database(dbPath);
+
+  if (derivedKey) {
+     sqlite.run(`PRAGMA key = '${derivedKey}'`);
+  }
+
+  // Verify key works
+  sqlite.exec('SELECT count(*) FROM sqlite_master;');
+
+  sqlite.pragma('journal_mode = WAL');
+  sqlite.pragma('foreign_keys = ON');
+
+  dbInstance = drizzle(sqlite as any, { schema });
+}
+
+export const db = new Proxy({} as any, {
+  get: (_, prop) => {
+    if (!dbInstance) {
+      throw new Error("Database not initialized yet.");
+    }
+    return dbInstance[prop];
+  }
+});

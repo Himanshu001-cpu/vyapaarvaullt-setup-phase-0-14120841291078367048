@@ -1,8 +1,6 @@
 import { app, shell, BrowserWindow } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
-import { runMigrations } from "./database/migrate";
-import { seedDatabase } from "./database/seed";
 import { mkdirSync, existsSync } from 'fs';
 import { FileService } from './services/file.service';
 import { SchedulerService } from './services/scheduler.service';
@@ -75,6 +73,7 @@ app.whenReady().then(async () => {
   })
 
   setupDirectories();
+
   SchedulerService.startDailyBackup();
   SsdDetectorService.startMonitoring();
   
@@ -93,8 +92,6 @@ app.whenReady().then(async () => {
   registerDialogHandlers();
   registerUndoHandlers();
 
-  await runMigrations();
-  await seedDatabase();
   createWindow()
 
   app.on('activate', function () {
