@@ -10,7 +10,7 @@ import {
   updateProductSchema, adjustStockSchema,
   getByIdSchema, searchProductSchema,
   listProductSchema, getMovementsSchema
-} from '../validation/inventory.schema';
+} from '../../shared/schemas/inventory.schema';
 
 export function registerInventoryHandlers() {
   // Categories

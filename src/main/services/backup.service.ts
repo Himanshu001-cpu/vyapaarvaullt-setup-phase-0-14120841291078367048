@@ -3,7 +3,7 @@ import { sqlite } from '../database';
 import { join } from 'path';
 import { createWriteStream, unlinkSync } from 'fs';
 import { LoggingService } from './logging.service';
-import * as archiver from 'archiver';
+const archiver = require("archiver");
 
 const getArchiver = () => {
   return (archiver.default || archiver) as any;
@@ -37,7 +37,7 @@ export class BackupService {
           resolve({ filePath: backupPath });
         });
 
-        archive.on('error', function(err) {
+        archive.on('error', function(err: any) {
           LoggingService.error('backup_failed', {}, err);
           reject(new Error('BACKUP_FAILED'));
         });

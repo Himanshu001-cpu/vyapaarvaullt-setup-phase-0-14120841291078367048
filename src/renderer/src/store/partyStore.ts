@@ -34,7 +34,7 @@ export const usePartyStore = create<PartyState>((set, get) => ({
   loadParties: async (type, page = 1) => {
     set({ isLoading: true, error: null });
     try {
-      const response = await window.api.party.list({ type, page, pageSize: get().pageSize });
+      const response = await window.api.party.list({ type, includeDeleted: false, page, pageSize: get().pageSize });
       if (response.success && response.data) {
         set({
           parties: response.data.data,
@@ -53,7 +53,7 @@ export const usePartyStore = create<PartyState>((set, get) => ({
   createParty: async (data) => {
     set({ isLoading: true, error: null });
     try {
-      const response = await window.api.party.create(data);
+      const response = await window.api.party.create(data as any);
       if (response.success) {
         set({ isLoading: false });
         return true;

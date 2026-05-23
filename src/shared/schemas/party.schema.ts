@@ -30,3 +30,13 @@ export const listPartySchema = z.object({
   page: z.number().int().min(1).optional().default(1),
   pageSize: z.number().int().min(1).max(100).optional().default(20),
 });
+
+export type CreatePartyInput = z.infer<typeof createPartySchema>;
+
+export type UpdatePartyInput = z.infer<typeof updatePartySchema>;
+
+export type GetPartyInput = z.infer<typeof getPartySchema>;
+
+export type SearchPartyInput = z.infer<typeof searchPartySchema>;
+
+export type ListPartyInput = z.infer<typeof listPartySchema>;

@@ -1,3 +1,4 @@
+import { useNavigate } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { useInvoiceStore } from '../store/invoiceStore';
 import { usePartyStore } from '../store/partyStore';
@@ -5,6 +6,7 @@ import { useInventoryStore } from '../store/inventoryStore';
 import { useToast } from '../hooks/use-toast';
 
 export function InvoiceCreatePage() {
+  const navigate = useNavigate();
   const { createInvoice, isLoading } = useInvoiceStore();
   const { parties, loadParties } = usePartyStore();
   const { products, loadProducts } = useInventoryStore();
@@ -53,7 +55,7 @@ export function InvoiceCreatePage() {
     const result = await createInvoice(payload);
     if (result.success) {
       toast({ title: 'Invoice Created', description: 'Invoice has been successfully recorded.' });
-      window.location.hash = '#/invoices';
+      navigate('/invoices');
     }
   };
 

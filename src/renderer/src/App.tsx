@@ -1,5 +1,5 @@
-import { InvoiceDetailPage } from './pages/InvoiceDetailPage';
 import { useState, useEffect } from 'react'
+import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AppLayout } from './components/layout/AppLayout'
 import { ThemeProvider } from './components/theme-provider'
 import { PinLockPage } from './pages/PinLockPage'
@@ -11,6 +11,7 @@ import { TransactionsPage } from './pages/TransactionsPage'
 import { InvoiceListPage } from './pages/InvoiceListPage'
 import { InvoiceCreatePage } from './pages/InvoiceCreatePage'
 import { CustomerLedgerPage } from './pages/CustomerLedgerPage'
+import { InvoiceDetailPage } from './pages/InvoiceDetailPage'
 import { ReportsPage } from './pages/ReportsPage'
 import { SettingsPage } from './pages/SettingsPage'
 import { AuditLogsPage } from './pages/AuditLogsPage'
@@ -22,18 +23,12 @@ import { SSDReconnectModal } from './components/modals/SSDReconnectModal';
 export default function App() {
   const [unlocked, setUnlocked] = useState(false)
   const [isStorageDisconnected, setIsStorageDisconnected] = useState(false)
-  const [currentRoute, setCurrentRoute] = useState(window.location.hash || '#/')
 
   useEffect(() => {
-    const handleHashChange = () => {
-      setCurrentRoute(window.location.hash || '#/')
-    }
-    window.addEventListener('hashchange', handleHashChange)
     const removeListener = window.api.onStorageStatus((status: any) => {
       setIsStorageDisconnected(status.disconnected);
     });
     return () => {
-      window.removeEventListener('hashchange', handleHashChange);
       removeListener();
     }
   }, [])
@@ -46,54 +41,32 @@ export default function App() {
     )
   }
 
-  const renderPage = () => {
-    if (currentRoute.startsWith('#/invoice/')) {
-        const id = parseInt(currentRoute.split('/')[2], 10);
-        return <InvoiceDetailPage invoiceId={id} />;
-    }
-
-    if (currentRoute.startsWith('#/party/')) {
-        const id = parseInt(currentRoute.split('/')[2], 10);
-        return <CustomerLedgerPage partyId={id} />;
-    }
-
-    switch (currentRoute) {
-      case '#/':
-        return <DashboardPage />
-      case '#/parties':
-      case '#/customers':
-        return <CustomersPage />
-      case '#/suppliers':
-        return <SuppliersPage />
-      case '#/inventory':
-        return <InventoryPage />
-      case '#/transactions':
-        return <TransactionsPage />
-      case '#/invoices':
-        return <InvoiceListPage />
-      case '#/invoices/new':
-        return <InvoiceCreatePage />
-      case '#/reports':
-        return <ReportsPage />
-      case '#/settings':
-        return <SettingsPage />
-      case '#/audit-logs':
-        return <AuditLogsPage />
-      case '#/recycle-bin':
-        return <RecycleBinPage />
-      default:
-        return <DashboardPage />
-    }
-  }
-
   return (
     <ThemeProvider defaultTheme="system" storageKey="vyapaarvault-ui-theme">
-      <AppLayout>
-        {renderPage()}
-        <Toaster />
-        <SearchModal />
-        {isStorageDisconnected && <SSDReconnectModal />}
-      </AppLayout>
+      <HashRouter>
+        <AppLayout>
+          <Routes>
+            <Route path="/" element={<DashboardPage />} />
+            <Route path="/parties" element={<CustomersPage />} />
+            <Route path="/customers" element={<CustomersPage />} />
+            <Route path="/suppliers" element={<SuppliersPage />} />
+            <Route path="/inventory" element={<InventoryPage />} />
+            <Route path="/transactions" element={<TransactionsPage />} />
+            <Route path="/invoices" element={<InvoiceListPage />} />
+            <Route path="/invoices/new" element={<InvoiceCreatePage />} />
+            <Route path="/invoice/:id" element={<InvoiceDetailPage  />} />
+            <Route path="/party/:id" element={<CustomerLedgerPage  />} />
+            <Route path="/reports" element={<ReportsPage />} />
+            <Route path="/settings" element={<SettingsPage />} />
+            <Route path="/audit-logs" element={<AuditLogsPage />} />
+            <Route path="/recycle-bin" element={<RecycleBinPage />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+          <Toaster />
+          <SearchModal />
+          {isStorageDisconnected && <SSDReconnectModal />}
+        </AppLayout>
+      </HashRouter>
     </ThemeProvider>
   )
 }

@@ -6,7 +6,7 @@ import {
   getTransactionSchema,
   listTransactionSchema,
   searchTransactionSchema
-} from '../validation/transaction.schema';
+} from '../../shared/schemas/transaction.schema';
 
 export function registerTransactionHandlers() {
   registerIpcHandler('transaction:create', createTransactionSchema, authGuard(async (payload) => {

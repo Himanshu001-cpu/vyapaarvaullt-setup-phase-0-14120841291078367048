@@ -12,8 +12,8 @@ export function RecycleBinPage() {
     setIsLoading(true);
     // MVP implementation: just fetch deleted parties and products
     const [partiesResp, productsResp] = await Promise.all([
-      window.api.party.list({ includeDeleted: true }),
-      window.api.inventory.list({ includeDeleted: true })
+      window.api.party.list({ includeDeleted: true, page: 1, pageSize: 100 }),
+      window.api.inventory.list({ includeDeleted: true, page: 1, pageSize: 100 })
     ]);
 
     const deletedItems: any[] = [];

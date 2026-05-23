@@ -1,6 +1,6 @@
 import { registerIpcHandler, authGuard } from './index';
 import { AuthService } from '../services/auth.service';
-import { loginSchema, setupPinSchema, changePinSchema } from '../validation/auth.schema';
+import { loginSchema, setupPinSchema, changePinSchema } from '../../shared/schemas/auth.schema';
 import { getAuthenticated } from './state';
 
 export function registerAuthHandlers() {

@@ -1,9 +1,13 @@
+import { useParams } from 'react-router-dom';
 import { useEffect } from 'react';
 import { usePartyStore } from '../store/partyStore';
 import { useTransactionStore } from '../store/transactionStore';
 import { LoadingState } from '../components/feedback/States';
 
-export function CustomerLedgerPage({ partyId }: { partyId: number }) {
+export function CustomerLedgerPage({ partyId: propPartyId }: { partyId?: number }) {
+  const params = useParams();
+  const partyId = propPartyId || parseInt(params.id || '0', 10);
+
   const { parties, loadParties } = usePartyStore();
   const { transactions, loadTransactions } = useTransactionStore();
 

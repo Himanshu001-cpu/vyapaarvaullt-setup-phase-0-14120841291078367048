@@ -13,3 +13,7 @@ export const exportExcelSchema = z.object({
   startDate: z.string().optional(),
   endDate: z.string().optional(),
 });
+
+export type ImportExcelInput = z.infer<typeof importExcelSchema>;
+
+export type ExportExcelInput = z.infer<typeof exportExcelSchema>;

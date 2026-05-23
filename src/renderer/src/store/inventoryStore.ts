@@ -41,7 +41,7 @@ export const useInventoryStore = create<InventoryState>((set, get) => ({
   loadProducts: async (page = 1) => {
     set({ isLoading: true, error: null });
     try {
-      const response = await window.api.inventory.list({ page, pageSize: get().pageSize });
+      const response = await window.api.inventory.list({ includeDeleted: false, page, pageSize: get().pageSize });
       if (response.success && response.data) {
         set({
           products: response.data.data,
@@ -60,7 +60,7 @@ export const useInventoryStore = create<InventoryState>((set, get) => ({
   createProduct: async (data) => {
     set({ isLoading: true, error: null });
     try {
-      const response = await window.api.inventory.create(data);
+      const response = await window.api.inventory.create(data as any);
       if (response.success) {
         set({ isLoading: false });
         return true;

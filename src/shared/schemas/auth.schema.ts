@@ -14,3 +14,11 @@ export const changePinSchema = z.object({
   oldPin: pinSchema,
   newPin: pinSchema,
 });
+
+export type PinInput = z.infer<typeof pinSchema>;
+
+export type SetupPinInput = z.infer<typeof setupPinSchema>;
+
+export type LoginInput = z.infer<typeof loginSchema>;
+
+export type ChangePinInput = z.infer<typeof changePinSchema>;

@@ -1,6 +1,6 @@
 import { registerIpcHandler, authGuard } from './index';
 import { AnalyticsService } from '../services/analytics.service';
-import { dashboardDataSchema } from '../validation/analytics.schema';
+import { dashboardDataSchema } from '../../shared/schemas/analytics.schema';
 
 export function registerAnalyticsHandlers() {
   registerIpcHandler('analytics:dashboard', dashboardDataSchema, authGuard(async () => {

@@ -43,7 +43,7 @@ export const useSearchStore = create<SearchState>((set, get) => ({
 
     set({ isLoading: true });
     try {
-      const response = await window.api.search.global({ query: q });
+      const response = await window.api.search.global({ query: q, limit: 10 });
       if (response.success && response.data) {
         set({ results: response.data, isLoading: false });
       } else {
