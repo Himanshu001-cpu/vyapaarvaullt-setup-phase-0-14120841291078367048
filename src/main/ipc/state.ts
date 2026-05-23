@@ -8,3 +8,9 @@ export function setAuthenticated(status: boolean) {
 export function getAuthenticated() {
   return isAuthenticated;
 }
+
+export function resetAuthenticated() {
+  isAuthenticated = false;
+  const { closeDatabase } = require('../database');
+  closeDatabase();
+}

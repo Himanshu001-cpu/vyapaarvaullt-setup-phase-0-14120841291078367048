@@ -9,6 +9,8 @@ declare global {
         login: (data: { pin: string }) => Promise<ApiResponse<{ authenticated: boolean }>>;
         changePin: (data: { oldPin: string, newPin: string }) => Promise<ApiResponse<{ success: boolean }>>;
         validateSession: () => Promise<ApiResponse<{ isValid: boolean }>>;
+        logout: () => Promise<ApiResponse<{ success: boolean }>>;
+        verifyPin: (data: { pin: string }) => Promise<ApiResponse<{ success: boolean }>>;
       };
       settings: {
         getAll: () => Promise<ApiResponse<Record<string, string>>>;

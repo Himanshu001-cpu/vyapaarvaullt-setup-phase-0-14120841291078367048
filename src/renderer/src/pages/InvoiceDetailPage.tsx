@@ -3,12 +3,14 @@ import { useInvoiceStore, Invoice } from '../store/invoiceStore';
 import { LoadingState, ErrorState } from '../components/feedback/States';
 import { Download } from 'lucide-react';
 import { useToast } from '../hooks/use-toast';
+import { PinVerificationModal } from '../components/modals/PinVerificationModal';
 
 export function InvoiceDetailPage({ invoiceId }: { invoiceId: number }) {
   const { getInvoice, voidInvoice, isLoading, error } = useInvoiceStore();
   const [data, setData] = useState<{ invoice: Invoice, items: any[], party: any } | null>(null);
   const { toast } = useToast();
   const [generatingPdf, setGeneratingPdf] = useState(false);
+  const [isPinModalOpen, setIsPinModalOpen] = useState(false);
 
   useEffect(() => {
     loadData();
@@ -19,13 +21,15 @@ export function InvoiceDetailPage({ invoiceId }: { invoiceId: number }) {
      if (result) setData(result as any);
   };
 
-  const handleVoid = async () => {
-     if(confirm("Are you sure you want to void this invoice? This action cannot be undone.")) {
-         const success = await voidInvoice(invoiceId, "Manual Void");
-         if (success) {
-             toast({ title: 'Invoice Voided', description: 'Stock and balances have been reverted.' });
-             loadData();
-         }
+  const handleVoidClick = () => {
+     setIsPinModalOpen(true);
+  };
+
+  const handleVoidConfirm = async () => {
+     const success = await voidInvoice(invoiceId, "Manual Void");
+     if (success) {
+         toast({ title: 'Invoice Voided', description: 'Stock and balances have been reverted.' });
+         loadData();
      }
   };
 
@@ -52,6 +56,13 @@ export function InvoiceDetailPage({ invoiceId }: { invoiceId: number }) {
 
   return (
     <div className="flex flex-col gap-6 max-w-4xl mx-auto">
+      <PinVerificationModal
+        isOpen={isPinModalOpen}
+        onClose={() => setIsPinModalOpen(false)}
+        onSuccess={handleVoidConfirm}
+        actionName="Void Invoice"
+      />
+
       <div className="flex items-center justify-between">
         <div>
            <h1 className="text-3xl font-bold tracking-tight">Invoice {invoice.invoice_number}</h1>
@@ -66,7 +77,7 @@ export function InvoiceDetailPage({ invoiceId }: { invoiceId: number }) {
              <Download className="w-4 h-4" /> {generatingPdf ? 'Generating...' : 'Print PDF'}
            </button>
            {invoice.status === 'completed' && (
-             <button onClick={handleVoid} className="px-4 py-2 bg-destructive text-destructive-foreground rounded-md text-sm">
+             <button onClick={handleVoidClick} className="px-4 py-2 bg-destructive text-destructive-foreground rounded-md text-sm">
                Void Invoice
              </button>
            )}
